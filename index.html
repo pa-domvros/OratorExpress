@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ΡήτωρExpress</title>
+    <style>
+        /* Colour and Font Scheme using CSS Variables */
+        :root {
+            --primary-blue: #0079C2;
+            --accent-orange: #F5A623;
+            --secondary-grey: #888;
+            
+            /* Light Mode Palette (Default) */
+            --bg-color: #f0f4f8;
+            --container-bg: #FFFFFF;
+            --text-color: #4A4A4A;
+            --heading-color: #004AAD;
+            --light-grey: #EAEAEA;
+            --topic-frame-bg: #F0F8FF;
+            --subtle-text: #777;
+        }
+
+        body.dark-mode {
+            /* Dark Mode Palette */
+            --bg-color: #121212;
+            --container-bg: #1E1E1E;
+            --text-color: #EAEAEA;
+            --heading-color: #58a6ff;
+            --light-grey: #333;
+            --topic-frame-bg: #2A3B4D;
+            --subtle-text: #aaa;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            min-height: 550px;
+            background-color: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        #intro-screen {
+            display: flex; /* Initially visible */
+        }
+        
+        #intro-screen img {
+            max-width: 150px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+        
+        #intro-screen p {
+            max-width: 80%;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--heading-color);
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #005a9e;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-orange);
+        }
+        
+        .btn-accent:hover:not(:disabled) {
+            background-color: #D9901F;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-grey);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #666;
+        }
+        
+        .btn-link {
+            background: none;
+            border: none;
+            color: var(--subtle-text);
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Start Screen */
+        .credits {
+            font-style: italic;
+            margin-top: 5px;
+            font-size: 14px;
+            color: var(--subtle-text);
+        }
+        
+        #level-selection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        /* App Screen */
+        #topic-title {
+            border: 2px solid var(--primary-blue);
+            background-color: var(--topic-frame-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        #prompts-title {
+            color: var(--text-color);
+            margin-bottom: 5px;
+            align-self: flex-start;
+            margin-left: 5%;
+        }
+
+        #timer {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 10px 0;
+        }
+        
+        #word-count-display {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        #controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #prompts-area {
+            background-color: var(--bg-color); /* Use main bg for contrast */
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 100px;
+            width: 90%;
+            text-align: left;
+            transition: background-color 0.3s;
+        }
+
+        #prompts-area p {
+            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+        }
+        
+        #name-input {
+            padding: 10px;
+            border: 1px solid var(--light-grey);
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            border-radius: 5px;
+            width: 70%;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        
+        #leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        #leaderboard-table th, #leaderboard-table td {
+            border: 1px solid var(--light-grey);
+            padding: 12px;
+            text-align: left;
+        }
+        
+        #leaderboard-table th {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+        
+        /* THEME TOGGLE SWITCH */
+        .theme-switch-wrapper {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 26px;
+            position: relative;
+            width: 50px;
+        }
+        .theme-switch input { display:none; }
+        .slider {
+            background-color: #ccc;
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            transition: .4s;
+        }
+        .slider:before {
+            background-color: #fff;
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            transition: .4s;
+        }
+        input:checked + .slider { background-color: var(--primary-blue); }
+        input:checked + .slider:before { transform: translateX(24px); }
+        .slider.round { border-radius: 34px; }
+        .slider.round:before { border-radius: 50%; }
+        
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: var(--container-bg);
+            margin: auto;
+            padding: 20px 40px 40px 40px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-close-btn {
+            color: var(--subtle-text);
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* INFOGRAPHIC STYLES */
+        .infographic-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .flow-box {
+            border: 2px solid var(--primary-blue);
+            background-color: var(--container-bg);
+            color: var(--heading-color);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            width: 12rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .flow-arrow {
+            font-size: 2rem;
+            color: var(--primary-blue);
+            align-self: center;
+            margin: 0 1rem;
+            transform: rotate(90deg);
+        }
+        @media (min-width: 768px) {
+            .infographic-flow {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+            .flow-box { margin-bottom: 0; }
+            .flow-arrow { transform: rotate(0); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 20px;
+            font-size: 14px;
+        }
+
+        /* MOBILE OPTIMIZATIONS */
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 15px;
+                min-height: 100vh;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2 {
+                font-size: 1.2rem;
+            }
+
+            #timer {
+                font-size: 3rem;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+
+            .modal-content {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            #intro-screen p {
+                max-width: 95%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="theme-switch-wrapper">
+            <label class="theme-switch" for="theme-toggle">
+                <input type="checkbox" id="theme-toggle" />
+                <div class="slider round"></div>
+            </label>
+        </div>
+
+        <div id="intro-screen" class="screen">
+            <header>
+                <h1>Καλώς ορίσατε στο ΡήτωρExpress</h1>
+            </header>
+            <img src="1.png" alt="Εικονογράφηση εξάσκησης λόγου">
+            <p>Δοκίμασε τις ρητορικές σου δεξιότητες για ένα λεπτό πάνω σε ένα τυχαίο θέμα.  Χρησιμοποίησε τις υποδείξεις αν κολλήσεις, αλλά πρόσεχε—έχουν ποινή! Πάτησε παρακάτω για να ξεκινήσεις.</p>
+            <button id="get-started-btn" class="btn btn-accent">Έναρξη</button>
+            <button id="teacher-info-btn" class="btn-link">Για τον Εκπαιδευτικό</button>
+        </div>
+
+        <div id="start-screen" class="screen">
+            <header>
+                <h1>ΡήτωρExpress</h1>
+                <h3>Επίλεξε την τάξη σου για να ξεκινήσεις.</h3>
+                <div class="credits">
+                    <i>Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικής Γλώσσας-Θεατρολόγος</i>
+                </div>
+            </header>
+            
+            <div id="level-selection">
+                <button class="btn" data-level="Α' Γυμνασίου">Α' Γυμνασίου</button>
+                <button class="btn" data-level="Β' Γυμνασίου">Β' Γυμνασίου</button>
+                <button class="btn" data-level="Γ' Γυμνασίου">Γ' Γυμνασίου</button>
+                <button class="btn" data-level="Α' Λυκείου">Α' Λυκείου</button>
+                <button class="btn" data-level="Β' Λυκείου">Β' Λυκείου</button>
+                <button class="btn" data-level="Γ' Λυκείου">Γ' Λυκείου</button>
+            </div>
+            
+            <button id="view-leaderboard-btn" class="btn btn-accent">Προβολή Καλύτερων Βαθμολογιών</button>
+        </div>
+
+        <div id="app-screen" class="screen">
+            <h2 id="topic-title">Το Θέμα σου θα Εμφανιστεί Εδώ</h2>
+            <div id="timer">1:00</div>
+            <p id="word-count-display">Αριθμός Λέξεων: <span id="word-count">0</span></p>
+            <h4 id="prompts-title">Υποδείξεις</h4>
+            <div id="prompts-area">
+                <p>Η πρώτη υπόδειξη θα εμφανιστεί εδώ αυτόματα.</p>
+            </div>
+            <div id="controls">
+                <button id="change-topic-btn" class="btn btn-secondary">Αλλαγή Θέματος</button>
+                <button id="start-btn" class="btn btn-accent">Έναρξη Ομιλίας</button>
+                <button id="prompt-btn" class="btn" disabled>Χρήση Δωρεάν Υπόδειξης</button>
+            </div>
+            <p id="status-message">Πάτησε «Έναρξη Ομιλίας» όταν είσαι έτοιμος/η.</p>
+        </div>
+
+        <div id="results-screen" class="screen">
+            <h2>Ο Χρόνος Τελείωσε!</h2>
+            <div id="results-summary">
+                <p>Σύνολο Λέξεων: <span id="total-words-result">0</span></p>
+                <p>Υποδείξεις (μετά τη δωρεάν): <span id="prompts-used-result">0</span></p>
+                <p>Ποινή: <span id="penalty-result">0</span> λέξεις</p>
+                <h2>Τελική Βαθμολογία: <span id="final-score-result">0</span></h2>
+            </div>
+            <div>
+                <input type="text" id="name-input" placeholder="Γράψε το όνομά σου για αποθήκευση">
+                <button id="submit-score-btn" class="btn">Προσθήκη στις Καλύτερες Βαθμολογίες</button>
+            </div>
+            <div>
+                <button id="try-another-btn" class="btn btn-accent">Δοκίμασε Άλλο Θέμα</button>
+                <button id="main-menu-btn" class="btn">Κεντρικό Μενού</button>
+            </div>
+        </div>
+        
+        <div id="leaderboard-screen" class="screen">
+            <h2>Καλύτερες Βαθμολογίες</h2>
+            <table id="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Κατάταξη</th>
+                        <th>Όνομα</th>
+                        <th>Βαθμολογία</th>
+                        <th>Τάξη</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    </tbody>
+            </table>
+            <button id="back-to-start-btn" class="btn">Επιστροφή στο Κεντρικό Μενού</button>
+        </div>
+
+        <footer>
+            ✨✍️ Επιμέλεια: Παναγιώτης Δόμβρος, Εκπαιδευτικός Αγγλικής Γλώσσας και Θεατρολόγος, Διευθυντής 1ου Γυμνασίου Πυλαίας © 2025✍️✨
+        </footer>
+    </div>
+    
+    <div id="infographic-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="close-modal-btn" class="modal-close-btn">&times;</span>
+            <h2 style="text-align: center; font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">Η Διαδρομή του Ομιλητή: Από το Γυμνάσιο στο Λύκειο</h2>
+            <p style="text-align: center; font-size: 1.125rem; font-weight: 600; color: var(--subtle-text); margin-bottom: 1.5rem;">6 Τάξεις, 60 Θέματα</p>
+            <p style="text-align: center; margin-bottom: 2rem;">Η θεματολογία εξελίσσεται συνειδητά καθώς ο μαθητής προχωρά στις τάξεις. Στο Γυμνάσιο, τα θέματα εστιάζουν στην περιγραφή προσωπικών εμπειριών και στην κατανόηση του άμεσου κοινωνικού περιβάλλοντος. Στο Λύκειο, οι μαθητές καλούνται να αναλύσουν σύνθετες ιδέες, να διατυπώσουν κριτική σκέψη και να τοποθετηθούν σε σύγχρονες προκλήσεις.Όλα τα θέματα αντικατοπτρίζουν τις οδηγίες των Νέων Προγραμμάτων Σπουδών.</p>
+            <div class="infographic-flow">
+                <div class="flow-box">
+                    <h3 style="font-weight: bold; font-size: 1.125rem;">ΓΥΜΝΑΣΙΟ (Α', Β', Γ')</h3>
+                    <p style="font-size: 0.875rem;">Προσωπικές Εμπειρίες & Κοινωνικά Ζητήματα</p>
+                </div>
+                <div class="flow-arrow">&rarr;</div>
+                <div class="flow-box">
+                    <h3 style="font-weight: bold; font-size: 1.125rem;">ΛΥΚΕΙΟ (Α', Β', Γ')</h3>
+                    <p style="font-size: 0.875rem;">Ανάλυση, Κριτική Σκέψη & Προκλήσεις του Μέλλοντος</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ===== 1. DATA: TOPICS AND PROMPTS =====
+            const topics = {
+                'Α\' Γυμνασίου': [
+                    { title: "Η επίδραση των social media στην καθημερινότητά μου", prompts: ["«Κάθε φορά που ανοίγω την εφαρμογή…, παρατηρώ ότι…»", "«Ένα θετικό στοιχείο που πήρα από τα social media είναι…»", "«Μια αρνητική εμπειρία που βίωσα ήταν όταν…»", "«Αν μπορούσα να αλλάξω κάτι, θα πρότεινα…»", "«Συμπερασματικά, τα social media…»"] },
+                    { title: "Η αξία της ειλικρίνειας στις φιλικές σχέσεις", prompts: ["«Όταν ένας φίλος μου ήταν ειλικρινής, αισθάνθηκα…»", "«Μια φορά που άκουσα ψέμα, συνέβη ότι…»", "«Για μένα, η ειλικρίνεια σημαίνει…»", "«Θα ήθελα να γίνω πιο ειλικρινής όταν…»", "«Συμπερασματικά, πιστεύω ότι…»"] },
+                    { title: "Η εμπειρία μου από τη διοργάνωση πολιτιστικής εκδήλωσης στο σχολείο", prompts: ["«Όταν αποφασίσαμε το θέμα…, θυμάμαι ότι…»", "«Η μεγαλύτερη πρόκληση ήταν να…»", "«Συνεργαστήκαμε για να…»", "«Το αποτέλεσμα με εντυπωσίασε γιατί…»", "«Συνοψίζοντας, μέσω της εκδήλωσης…»"] },
+                    { title: "Το παλιό σχολείο vs. το σύγχρονο σχολείο", prompts: ["«Στο παλιό σχολείο οι μαθητές…, ενώ τώρα…»", "«Η πιο μεγάλη διαφορά είναι… γιατί…»", "«Αν επέστρεφα 50 χρόνια πίσω, θα…»", "«Σήμερα, θα διατήριζα το… από το παρελθόν»", "«Συμπερασματικά, εκτιμώ…»"] },
+                    { title: "Η ανακύκλωση στο σχολείο μας", prompts: ["«Κάθε φορά που πετάω χαρτί στον μπλε κάδο…, νιώθω ότι…»", "«Ένα εμπόδιο που αντιμετωπίζουμε είναι…»", "«Θα πρότεινα να τοποθετήσουμε…»", "«Όλοι μαζί μπορούμε να μειώσουμε…»", "«Συμπερασματικά, η ανακύκλωση…»"] },
+                    { title: "Πώς η μουσική επηρεάζει τη διάθεσή μου", prompts: ["«Όταν ακούω ρυθμική μουσική, παρατηρώ ότι…»", "«Μια φορά που έγραψα στίχους, ένιωσα…»", "«Το τραγούδι που με κάνει χαρούμενο είναι… γιατί…»", "«Η σιωπή με βοηθάει όταν…»", "«Συνοψίζοντας, η μουσική…»"] },
+                    { title: "Η συμμετοχή μου στην οικολογική ομάδα του σχολείου", prompts: ["«Η πρώτη μου εμπειρία ήταν όταν…»", "«Συνεργαζόμενοι με τους συμμαθητές μου…, επιτύχαμε…»", "«Θα ήθελα να οργανώσουμε…»", "«Η σπουδαιότερη δράση μας ήταν… γιατί…»", "«Συμπερασματικά, η ομάδα…»"] },
+                    { title: "Η γνωριμία με έναν συμμαθητή από άλλη χώρα", prompts: ["«Όταν πρωτομιλήσαμε, τον ρώτησα…»", "«Έμαθα ότι στην πατρίδα του/της…»", "«Μια ομοιότητα που ανακαλύψαμε ήταν…»", "«Μέσα από αυτή τη φιλία, κατάλαβα ότι…»", "«Συμπερασματικά, η εμπειρία μου…»"] },
+                    { title: "Προστασία προσωπικών δεδομένων στα social media", prompts: ["«Πριν δημοσιεύσω φωτογραφία, ελέγχω…»", "«Για να μην εκθέσω τα στοιχεία μου,…»", "«Ένα εργαλείο απορρήτου που χρησιμοποιώ είναι…»", "«Όταν βλέπω προτάσεις αναρτήσεων, σκέφτομαι…»", "«Συνοψίζοντας, η ασφάλεια…»"] },
+                    { title: "Η αξία της φυσικής άσκησης στην καθημερινότητά μου", prompts: ["«Κάθε πρωί που τρέχω, νιώθω…»", "«Το άθλημα που προτιμώ είναι…, επειδή…»", "«Μια συνήθεια που θα ήθελα να αποκτήσω είναι…»", "«Όταν γυμνάζομαι με φίλους, συμβαίνει ότι…»", "«Συνοψίζοντας, η άσκηση…»"] }
+                ],
+                'Β\' Γυμνασίου': [
+                    { title: "Το σχολικό λεωφορείο και η ασφάλειά μας", prompts: ["«Πριν μπει το λεωφορείο, ελέγχω…»", "«Ένα πρόβλημα που έχω παρατηρήσει είναι…»", "«Θα πρότεινα να προστεθεί…»", "«Όταν φτάνω ασφαλής στο σχολείο, αισθάνομαι…»", "«Συμπερασματικά, η ασφάλεια…»"] },
+                    { title: "Πώς επηρεάζει η υπερθέρμανση του πλανήτη τη ζωή μας", prompts: ["«Τον περασμένο μήνα, είχε καύσωνα…»", "«Στο μέλλον φοβάμαι…»", "«Για να βοηθήσουμε, μπορούμε…»", "«Ένα θετικό παράδειγμα δράσης είναι…»", "«Συνεπώς, πρέπει…»"] },
+                    { title: "Η παράδοση του καρναβαλιού στην περιοχή μας", prompts: ["«Κάθε Φεβρουάριο, οι κάτοικοι…»", "«Το πιο εντυπωσιακό κοστούμι ήταν…»", "«Μια αλλαγή που θα ήθελα είναι…»", "«Όταν παρευρίσκομαι στην παρέλαση, αισθάνομαι…»", "«Συμπερασματικά, η παράδοση…»"] },
+                    { title: "Η συμμετοχή μου σε εκδήλωση κατά του ρατσισμού", prompts: ["«Στην εκδήλωση κατά του ρατσισμού…, άκουσα…»", "«Μια δραστηριότητα που διοργανώθηκε ήταν…»", "«Θα πρότεινα νέα δράση όπως…»", "«Η ανταπόκριση του κοινού…»", "«Συνοψίζοντας, η εκδήλωση…»"] },
+                    { title: "Πώς αναγνωρίζουμε ψευδείς ειδήσεις στο διαδίκτυο", prompts: ["«Όταν διαβάζω είδηση, ελέγχω…»", "«Ένα site που εμπιστεύομαι είναι… γιατί…»", "«Για να διασταυρώσω πηγή, χρησιμοποιώ…»", "«Μια φορά που ανακάλυψα ψευδή είδηση…»", "«Συμπερασματικά, πρέπει…»"] },
+                    { title: "Η σημασία της ψυχικής υγείας στην εφηβεία", prompts: ["«Όταν νιώθω άγχος, δοκιμάζω…»", "«Το πιο βοηθητικό για μένα είναι…»", "«Σε δύσκολες στιγμές, στρέφομαι σε…»", "«Μια συνήθεια ευεξίας που ακολουθώ είναι…»", "«Συμπερασματικά, η φροντίδα…»"] },
+                    { title: "Ο ρόλος του σχολικού κυλικείου στη διατροφή μας", prompts: ["«Συνήθως αγοράζω από το κυλικείο…»", "«Θα ήθελα να προστεθούν υγιεινές επιλογές όπως…»", "«Ένα πρόβλημα που έχω εντοπίσει είναι…»", "«Όταν τρώμε σωστά, η διάθεσή μας…»", "«Συμπερασματικά, το κυλικείο…»"] },
+                    { title: "Η εμπειρία μου από τη συμμετοχή σε σχολική εκδρομή", prompts: ["«Το πιο αξέχαστο σημείο της εκδρομής ήταν…»", "«Μια δυσκολία που αντιμετώπισα ήταν…»", "«Στην επόμενη εκδρομή θα φροντίσω να…»", "«Η ομάδα μου και εγώ…»", "«Συνοψίζοντας, η εκδρομή…»"] },
+                    { title: "Ο ρόλος των φίλων στη σχολική επιτυχία", prompts: ["«Οι φίλοι μου με βοηθούν όταν…»", "«Μια φορά που συνεργαστήκαμε για…»", "«Θα ήθελα να βελτιώσω τη συνεργασία μας με…»", "«Όταν εργάζομαι ομαδικά, καταφέρνουμε…»", "«Συμπερασματικά, η φιλία…»"] },
+                    { title: "Η αξία της φυσικής δραστηριότητας εκτός ωρών σχολείου", prompts: ["«Τα αθλήματα που προτιμώ είναι…»", "«Όταν παίζω με φίλους, νιώθω…»", "«Θα ήθελα να ξεκινήσω ένα νέο άθλημα όπως…»", "«Η τακτική άσκηση με βοηθάει να…»", "«Συνοψίζοντας, η δραστηριότητα…»"] }
+                ],
+                'Γ\' Γυμνασίου': [
+                    { title: "Η επίδραση του σχολικού bullying και πού να ζητήσουμε βοήθεια", prompts: ["«Όταν βλέπω περιστατικό, θα…»", "«Ένα θύμα μπορεί να…»", "«Για να μειώσουμε το φαινόμενο, μπορούμε…»", "«Μια εμπειρία που άκουσα είναι…»", "«Συμπερασματικά, πρέπει…»"] },
+                    { title: "Προκλήσεις του καθημερινού σχολικού προγράμματος", prompts: ["«Κάθε μέρα ξεκινώ με…»", "«Το πιο κουραστικό μάθημα είναι… γιατί…»", "«Θα βελτίωνα το πρόγραμμα αν…»", "«Όταν έχω κενά, τα αξιοποιώ για…»", "«Συνοψίζοντας, η οργάνωση…»"] },
+                    { title: "Η σημασία της ανακύκλωσης ηλεκτρονικών απορριμμάτων", prompts: ["«Όταν αντικαθιστώ τη συσκευή μου, τη φροντίζω να…»", "«Ένα πρόβλημα στο σχολείο είναι…»", "«Θα ήθελα να οργανώσουμε συλλογή…»", "«Όλοι μαζί μπορούμε να…»", "«Συμπερασματικά, η ανακύκλωση…»"] },
+                    { title: "Εθελοντισμός σε γηροκομείο: η εμπειρία μου", prompts: ["«Πρώτη φορά στο γηροκομείο, ένιωσα…»", "«Οι ηλικιωμένοι μου είπαν ότι…»", "«Μια δραστηριότητα που διοργάνωσα ήταν…»", "«Η ανταπόκρισή τους με έκανε να…»", "«Συνοψίζοντας, ο εθελοντισμός…»"] },
+                    { title: "Η ασφάλεια στο διαδίκτυο μετά την ενηλικίωση", prompts: ["«Πριν μοιραστώ κάτι δημόσια, πάντα…»", "«Η προστασία των αρχείων μου γίνεται με…»", "«Ένα εργαλείο που με βοηθάει είναι…»", "«Όταν λαμβάνω ύποπτο μήνυμα, κάνω…»", "«Συνοψίζοντας, η ασφάλεια…»"] },
+                    { title: "Η χρησιμότητα των ξένων γλωσσών για το μέλλον μου", prompts: ["«Η πρώτη φορά που μίλησα αγγλικά/γαλλικά ήταν…»", "«Ένα πλεονέκτημα που είχα όταν…»", "«Θα ήθελα να μάθω και… γιατί…»", "«Η πρακτική συνομιλία με… με βοήθησε…»", "«Συνοψίζοντας, η γλωσσομάθεια…»"] },
+                    { title: "Η εμπειρία μου από μαθήματα STEM (ρομποτική, προγραμματισμός)", prompts: ["«Στο εργαστήριο ρομποτικής, κατασκεύασα…»", "«Ένα τεχνικό πρόβλημα που έλυσα ήταν…»", "«Θα ήθελα να μάθω περισσότερα για…»", "«Η συνεργασία στην ομάδα μας…»", "«Συνοψίζοντας, τα STEM…»"] },
+                    { title: "Η αξία της ομαδικότητας στα αθλήματα σχολής", prompts: ["«Στην ομάδα μπάσκετ/ποδοσφαίρου, η θέση μου είναι…»", "«Όταν χάσαμε αγώνα, μάθαμε…»", "«Θα βελτιώναμε τη συνεργασία με…»", "«Η νίκη δεν είναι το παν επειδή…»", "«Συνοψίζοντας, η ομαδικότητα…»"] },
+                    { title: "Δράσεις καθαρισμού γειτονιάς με το σχολείο", prompts: ["«Προ ημερών μαζέψαμε…»", "«Ένα πρόβλημα που συναντήσαμε ήταν…»", "«Θα θέλαμε τη βοήθεια του δήμου για…»", "«Όλοι μαζί δημιουργήσαμε…»", "«Συνοψίζοντας, η καθαριότητα…»"] },
+                    { title: "Η εμπειρία μου από συμμετοχή σε σχολική εκδήλωση (Έρανος, Χορωδία)", prompts: ["«Στον έρανο που οργανώσαμε…, συγκεντρώσαμε…»", "«Η χορωδία με δίδαξε…»", "«Θα βελτιώναμε τη διοργάνωση αν…»", "«Η ομάδα στόχευε να…»", "«Συνοψίζοντας, η συμμετοχή…»"] }
+                ],
+                'Α\' Λυκείου': [
+                    { title: "Πώς ο σχολικός χώρος επηρεάζει τη μάθησή μου", prompts: ["«Όταν η αίθουσα είναι φωτεινή, μπορώ…»", "«Θα βελτίωνα τον χώρο αν…»", "«Ένα πρόβλημα που παρατήρησα είναι…»", "«Η αλλαγή που προτείνω αφορά…»", "«Συμπερασματικά, το περιβάλλον…»"] },
+                    { title: "Η εξοικονόμηση νερού στο σπίτι και το σχολείο", prompts: ["«Κλείνω τη βρύση όταν…»", "«Στο σχολείο θα μπορούσαμε να…»", "«Ένα απλό μέτρο που εφαρμόζω είναι…»", "«Όταν συγκρίνω τους λογαριασμούς, βλέπω…»", "«Συνοψίζοντας, η εξοικονόμηση…»"] },
+                    { title: "Η εμπειρία μου από τη διοργάνωση πολιτιστικής εκδήλωσης στο σχολείο", prompts: ["«Όταν αποφασίσαμε το θέμα…, θυμάμαι ότι…»", "«Η μεγαλύτερη πρόκληση ήταν να…»", "«Συνεργαστήκαμε για να…»", "«Το αποτέλεσμα με εντυπωσίασε γιατί…»", "«Συνοψίζοντας, μέσω της εκδήλωσης…»"] },
+                    { title: "Ο ρόλος της τεχνολογίας στην τάξη", prompts: ["«Όταν χρησιμοποιούμε tablets, παρατηρώ…»", "«Ένα εργαλείο που βοηθά είναι…»", "«Θα ήθελα περισσότερα…»", "«Οι καθηγητές με βοηθούν αν…»", "«Συμπερασματικά, η τεχνολογία…»"] },
+                    { title: "Η σημασία των εθελοντικών αιμοδοσιών", prompts: ["«Πρώτη φορά που πήγα να δώσω αίμα…, ένιωσα…»", "«Ένα κόλλημα που είχα ήταν…»", "«Θα ενθάρρυνα τους συμμαθητές να…»", "«Η προσφορά ζωής σημαίνει…»", "«Συνοψίζοντας, η αιμοδοσία…»"] },
+                    { title: "Η εμπειρία μου από συμμετοχή σε διαγωνισμό μαθηματικών", prompts: ["«Προετοιμασία για τον διαγωνισμό…, έμαθα…»", "«Το πιο δύσκολο πρόβλημα ήταν…»", "«Θα βελτιωνόμουν αν…»", "«Η ανταλλαγή λύσεων με φίλους…»", "«Συνοψίζοντας, ο διαγωνισμός…»"] },
+                    { title: "Δράσεις αναδάσωσης που οργάνωσε το σχολείο", prompts: ["«Φυτέψαμε… δέντρα στον λόφο…, ένιωσα…»", "«Ένα εμπόδιο ήταν…»", "«Θα επέλεγα να φυτέψουμε…»", "«Η ομαδική προσπάθεια…»", "«Συνοψίζοντας, η αναδάσωση…»"] },
+                    { title: "Η διατροφή μου με βάση το πρότυπο της μεσογειακής δίαιτας", prompts: ["«Κάθε ημέρα καταναλώνω…»", "«Θα ενίσχυα το πρωινό μου με…»", "«Ένα πιάτο που προτείνω είναι… γιατί…»", "«Οι συνήθειες της οικογένειάς μου…»", "«Συνοψίζοντας, η μεσογειακή…»"] },
+                    { title: "Η αξία της ομαδικής δουλειάς σε εργασίες STEM", prompts: ["«Όταν κατασκευάζουμε ρομπότ…»", "«Ένα τεχνικό πρόβλημα λύθηκε με…»", "«Η συνεργασία μας έφερε…»", "«Θα βελτιώναμε το σχέδιο αν…»", "«Συνοψίζοντας, η ομαδικότητα…»"] },
+                    { title: "Ο σχολικός κήπος ως βιωματική μάθηση", prompts: ["«Φυτέψαμε λαχανικά όπως…»", "«Μια φορά που πότισα…, παρατήρησα…»", "«Θα ήθελα να προσθέσουμε…»", "«Η επαφή με τη φύση…»", "«Συνοψίζοντας, ο κήπος…»"] }
+                ],
+                'Β\' Λυκείου': [
+                    { title: "Πώς το σχολείο προετοιμάζει για την υπευθυνότητα στην οδήγηση", prompts: ["«Στο μάθημα κυκλοφοριακής αγωγής…, έμαθα…»", "«Ένα σήμα που δεν καταλάβαινα ήταν…»", "«Θα βελτίωνα το πρόγραμμα με…»", "«Η εμπειρία στο προσομοιωτή…»", "«Συμπερασματικά, η εκπαίδευση…»"] },
+                    { title: "Η επίδραση της κλιματικής αλλαγής στις τοπικές καλλιέργειες", prompts: ["«Σε χωράφι κοντά στο σχολείο…, οι παραγωγοί…»", "«Ένα φαινόμενο που είδα είναι…»", "«Για να βοηθήσουμε τους αγρότες, μπορούμε…»", "«Οι θερμοκρασίες αυτές τις μέρες…»", "«Συμπερασματικά, η αγροτική ζωή…»"] },
+                    { title: "Εμπειρία από εθελοντική ομάδα πρώτων βοηθειών", prompts: ["«Πρώτη φορά που φορούσα στολή…, ένιωσα…»", "«Ένα περιστατικό που αντιμετωπίσαμε ήταν…»", "«Θα βελτιώναμε τη διαδικασία αν…»", "«Η συνεργασία με τους διασώστες…»", "«Συμπερασματικά, η εθελοντική…»"] },
+                    { title: "Η συμμετοχή μου σε σχολική εκδήλωση κατά του ρατσισμού", prompts: ["«Στην εκδήλωση κατά του ρατσισμού…, άκουσα…»", "«Μια δραστηριότητα που διοργανώθηκε ήταν…»", "«Θα πρότεινα νέα δράση όπως…»", "«Η ανταπόκριση του κοινού…»", "«Συνοψίζοντας, η εκδήλωση…»"] },
+                    { title: "Διαχείριση άγχους σε σημαντικές σχολικές παρουσιάσεις", prompts: ["«Πριν από την παρουσίαση, κάνω…»", "«Κατά τη διάρκεια, με ηρεμεί…»", "«Μετά, αισθάνομαι… γιατί…»", "«Θα βελτιωνόμουν αν…»", "«Συμπερασματικά, η διαχείριση…»"] },
+                    { title: "Ο ρόλος των σχολικών εργαστηρίων (χημείας, φυσικής) στη μάθηση", prompts: ["«Στο εργαστήριο χημείας…, παρατήρησα…»", "«Ένα πείραμα που εντυπωσίασε ήταν…»", "«Θα πρότεινα καλύτερο εξοπλισμό…»", "«Η συνεργασία με τους συμμαθητές…»", "«Συνοψίζοντας, τα εργαστήρια…»"] },
+                    { title: "Η αξία της ανακύκλωσης ρούχων και ηλεκτρονικών", prompts: ["«Έβαλα παλιά ρούχα σε κάδο…, ένιωσα…»", "«Για τα παλιά κινητά…, θα ήθελα…»", "«Θα οργανώσω ανταλλακτικό παζάρι…»", "«Η οικολογία κερδίζει όταν…»", "«Συνοψίζοντας, η ανακύκλωση…»"] },
+                    { title: "Η εμπειρία μου από τη συμμετοχή σε αθλητική ομάδα εκτός σχολείου", prompts: ["«Στην ομάδα κολύμβησης/τένις…, έμαθα…»", "«Ένα σημαντικό μάθημα από τον προπονητή…»", "«Θα βελτιώσω τις επιδόσεις μου με…»", "«Η πειθαρχία στο άθλημα…»", "«Συνοψίζοντας, η εμπειρία…»"] },
+                    { title: "Η σημασία της υγιεινής διατροφής στη φοιτητική ζωή", prompts: ["«Όταν αλλάξω πόλη για σπουδές…, θα…»", "«Ένα απλό γεύμα που ετοιμάζω είναι…»", "«Θα αποφεύγω… γιατί…»", "«Η σωστή διατροφή βελτιώνει…»", "«Συνοψίζοντας, η διατροφή…»"] },
+                    { title: "Δημιουργία σχολικού podcast για τις ειδήσεις της εβδομάδας", prompts: ["«Στο πρώτο επεισόδιο θα μιλήσω για…»", "«Για να κρατήσω ακροατές, θα…»", "«Θα χρησιμοποιήσω συνέντευξη με…»", "«Το τελικό μήνυμα θα είναι…»", "«Συνοψίζοντας, το podcast…»"] }
+                ],
+                'Γ\' Λυκείου': [
+                    { title: "Εθελοντική διδασκαλία σε μικρότερους μαθητές", prompts: ["«Όταν εξηγώ…, παρατηρώ ότι…»", "«Ένα θέμα που δυσκολεύονται είναι…»", "«Για να τους βοηθήσω καλύτερα, θα…»", "«Η ανταπόκρισή τους με έκανε να…»", "«Συμπερασματικά, η διδασκαλία…»"] },
+                    { title: "Οργάνωση ελεύθερου χρόνου και εξωσχολικών δραστηριοτήτων", prompts: ["«Κάθε φορά που έχω ελεύθερο χρόνο, προτιμώ…»", "«Για να οργανώσω το καθημερινό μου πρόγραμμα, χρησιμοποιώ…»", "«Προτεραιότητα θέτω σε… γιατί…»", "«Όταν βάζω όριο στον χρόνο οθόνης, παρατηρώ…»", "«Συμπερασματικά, η οργάνωση ελεύθερου χρόνου…»"] },
+                    { title: "Η εμπειρία μου από συμμετοχή σε συνέδριο μαθητών", prompts: ["«Στο συνέδριο οι βασικές συζητήσεις αφορούσαν…»", "«Η δική μου παρουσίαση αφορούσε… και…»", "«Μια δυσκολία που αντιμετώπισα ήταν…»", "«Έμαθα ότι…»", "«Συνοψίζοντας, το συνέδριο με βοήθησε…»"] },
+                    { title: "Πρωτοβουλίες εξοικονόμησης ενέργειας στο σπίτι", prompts: ["«Σβήνω φώτα όταν…»", "«Αλλάζω λάμπες σε…»", "«Θα εγκαταστήσω πάνελ…»", "«Όταν συγκρίνω λογαριασμούς…,»", "«Συμπερασματικά, η εξοικονόμηση…»"] },
+                    { title: "Συμμετοχή σε διεθνές πρόγραμμα ανταλλαγής μαθητών", prompts: ["«Πριν φύγω, με προετοίμασε το…»", "«Στη ξένη χώρα, έμαθα…»", "«Ένα εμπόδιο που ξεπέρασα ήταν…»", "«Θα πρότεινα στους επόμενους να…»", "«Συνοψίζοντας, η ανταλλαγή…»"] },
+                    { title: "Δράσεις αθλητισμού για την πρόληψη της παχυσαρκίας", prompts: ["«Ο σύλλογος μας διοργάνωσε…»", "«Πόσοι μαθητές συμμετείχαν;…»", "«Θα προτείνω νέα άσκηση…»", "«Τα οφέλη ήταν…»", "«Συνοψίζοντας, η πρόληψη…»"] },
+                    { title: "Η εμπειρία μου από τη συγγραφή σχολικής εφημερίδας", prompts: ["«Το πρώτο μου άρθρο ήταν…»", "«Ένα θέμα που κάλυψα ήταν…»", "«Θα βελτιώσω το ρεπορτάζ μου με…»", "«Η συνεργασία με την ομάδα…»", "«Συνοψίζοντας, η εφημερίδα…»"] },
+                    { title: "Πρόγραμμα δεντροφύτευσης με τοπικούς φορείς", prompts: ["«Ο Δήμος μας παρείχε…»", "«Φυτέψαμε είδη όπως…»", "«Ένα μάθημα που πήρα ήταν…»", "«Για την επόμενη φορά, θα…»", "«Συνοψίζοντας, η δράση…»"] },
+                    { title: "Οργάνωση φιλανθρωπικού αγώνα δρόμου στο σχολείο", prompts: ["«Σχεδιάσαμε τη διαδρομή…»", "«Οι χορηγοί μας ήταν…»", "«Ένα πρόβλημα που αντιμετωπίσαμε ήταν…»", "«Θα προσκαλούσα πιο πολλούς…»", "«Συνοψίζοντας, το δρομικό…»"] },
+                    { title: "Εθελοντική στήριξη μαθητών με μαθησιακές δυσκολίες", prompts: ["«Όταν διδάσκω μαθητή με δυσλεξία…, κάνω…»", "«Ένα εργαλείο που χρησιμοποιώ είναι…»", "«Η πρόοδός του με χαροποίησε γιατί…»", "«Θα ήθελα να μάθω περισσότερα για…»", "«Συνοψίζοντας, η στήριξη…»"] }
+                ]
+            };
+
+            // ===== 2. STATE MANAGEMENT =====
+            let currentLevel = '';
+            let currentTopic = {};
+            let promptsUsed = 0;
+            let liveWordCount = 0;
+            let finalScore = 0;
+            let timerInterval;
+            let penalty = 0;
+            let finalTranscript = '';
+            let isSpeaking = false;
+            let topicChangesLeft = 2;
+
+            // ===== 3. SPEECH RECOGNITION SETUP =====
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'el-GR';
+            } else {
+                alert("Συγγνώμη, το πρόγραμμα περιήγησής σας δεν υποστηρίζει Αναγνώριση Ομιλίας. Παρακαλούμε χρησιμοποιήστε Google Chrome ή Microsoft Edge.");
+                return;
+            }
+
+            // ===== 4. DOM ELEMENTS =====
+            const screens = {
+                intro: document.getElementById('intro-screen'),
+                start: document.getElementById('start-screen'),
+                app: document.getElementById('app-screen'),
+                results: document.getElementById('results-screen'),
+                leaderboard: document.getElementById('leaderboard-screen')
+            };
+            const themeToggle = document.getElementById('theme-toggle');
+            const topicTitleEl = document.getElementById('topic-title');
+            const timerEl = document.getElementById('timer');
+            const wordCountEl = document.getElementById('word-count');
+            const promptsAreaEl = document.getElementById('prompts-area');
+            const startBtn = document.getElementById('start-btn');
+            const promptBtn = document.getElementById('prompt-btn');
+            const changeTopicBtn = document.getElementById('change-topic-btn');
+            const statusMessageEl = document.getElementById('status-message');
+            const resultsElements = {
+                totalWords: document.getElementById('total-words-result'),
+                promptsUsed: document.getElementById('prompts-used-result'),
+                penalty: document.getElementById('penalty-result'),
+                finalScore: document.getElementById('final-score-result')
+            };
+            const nameInputEl = document.getElementById('name-input');
+            const leaderboardBodyEl = document.getElementById('leaderboard-body');
+            const teacherInfoBtn = document.getElementById('teacher-info-btn');
+            const infographicModal = document.getElementById('infographic-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+
+            // ===== 5. CORE FUNCTIONS =====
+            function showScreen(screenId) {
+                for (let id in screens) {
+                    screens[id].style.display = 'none';
+                }
+                screens[screenId].style.display = 'flex';
+            }
+
+            function resetState() {
+                promptsUsed = 0;
+                liveWordCount = 0;
+                finalScore = 0;
+                penalty = 0;
+                finalTranscript = '';
+                isSpeaking = false;
+                topicChangesLeft = 2;
+                currentTopic = {};
+                clearInterval(timerInterval);
+                timerEl.textContent = '1:00';
+                wordCountEl.textContent = '0';
+                promptsAreaEl.innerHTML = '';
+                statusMessageEl.textContent = "Πάτησε «Έναρξη Ομιλίας» όταν είσαι έτοιμος/η.";
+                startBtn.disabled = false;
+                promptBtn.disabled = true;
+                promptBtn.textContent = 'Χρήση Δωρεάν Υπόδειξης';
+                changeTopicBtn.disabled = false;
+                changeTopicBtn.textContent = `Αλλαγή Θέματος (2 απομένουν)`;
+            }
+
+            function selectLevel(level) {
+                resetState();
+                currentLevel = level;
+                getNewTopic();
+                showScreen('app');
+            }
+            
+            function getNewTopic() {
+                const levelTopics = topics[currentLevel];
+                if (!levelTopics || levelTopics.length < 1) {
+                    alert('Δεν υπάρχουν ακόμη διαθέσιμα θέματα για αυτή την τάξη.');
+                    return;
+                }
+                
+                let availableTopics = levelTopics;
+                if (currentTopic && currentTopic.title) {
+                    availableTopics = levelTopics.filter(topic => topic.title !== currentTopic.title);
+                }
+                
+                if (availableTopics.length === 0) {
+                    changeTopicBtn.disabled = true;
+                    alert("Δεν υπάρχουν άλλα διαθέσιμα θέματα για αλλαγή!");
+                    return;
+                }
+                
+                currentTopic = availableTopics[Math.floor(Math.random() * availableTopics.length)];
+                topicTitleEl.textContent = currentTopic.title;
+                promptsAreaEl.innerHTML = `<p>1. ${currentTopic.prompts[0]}</p>`;
+                promptsUsed = 1;
+            }
+            
+            function changeTopic() {
+                if(topicChangesLeft > 0) {
+                    topicChangesLeft--;
+                    getNewTopic();
+                    changeTopicBtn.textContent = `Αλλαγή Θέματος (${topicChangesLeft} απομένουν)`;
+                    if(topicChangesLeft === 0) {
+                        changeTopicBtn.disabled = true;
+                    }
+                }
+            }
+
+            function startTalk() {
+                isSpeaking = true;
+                startBtn.disabled = true;
+                promptBtn.disabled = false;
+                changeTopicBtn.disabled = true;
+                statusMessageEl.textContent = 'Σας ακούμε... 🎤';
+
+                let seconds = 60;
+                timerInterval = setInterval(() => {
+                    seconds--;
+                    const min = Math.floor(seconds / 60);
+                    const sec = seconds % 60;
+                    timerEl.textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+
+                    if (seconds <= 0) {
+                        clearInterval(timerInterval);
+                        showResults();
+                    }
+                }, 1000);
+
+                try {
+                    recognition.start();
+                } catch(e) {
+                    console.error("Recognition start error:", e);
+                    statusMessageEl.textContent = "Δεν ήταν δυνατή η έναρξη. Ελέγξτε τις άδειες μικροφώνου.";
+                }
+            }
+            
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let newFinalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        newFinalTranscript += event.results[i][0].transcript + ' ';
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                finalTranscript += newFinalTranscript;
+                const currentLiveTranscript = finalTranscript + interimTranscript;
+                liveWordCount = currentLiveTranscript.trim().split(/\s+/).filter(Boolean).length;
+                wordCountEl.textContent = liveWordCount;
+            };
+
+            recognition.onend = () => {
+                if (isSpeaking) {
+                    try {
+                        recognition.start();
+                    } catch(e) {
+                        console.error("Recognition restart error:", e);
+                    }
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                statusMessageEl.textContent = `Σφάλμα: ${event.error}. Ελέγξτε τις άδειες μικροφώνου.`;
+                isSpeaking = false;
+            };
+
+            function requestPrompt() {
+                if (promptsUsed >= 5) return;
+                if (promptsUsed === 1) {
+                     promptBtn.textContent = 'Νέα Υπόδειξη (-10 λέξεις)';
+                }
+                promptsAreaEl.innerHTML += `<p>${promptsUsed + 1}. ${currentTopic.prompts[promptsUsed]}</p>`;
+                penalty += 10;
+                promptsUsed++;
+                if (promptsUsed >= 5) {
+                    promptBtn.disabled = true;
+                    promptBtn.textContent = 'Όχι άλλες υποδείξεις';
+                }
+            }
+
+            function showResults() {
+                isSpeaking = false;
+                if (recognition) {
+                    recognition.stop();
+                }
+                statusMessageEl.textContent = "Ο Χρόνος Τελείωσε! Αυτά είναι τα αποτελέσματά σου.";
+                finalScore = Math.max(0, liveWordCount - penalty);
+                resultsElements.totalWords.textContent = liveWordCount;
+                resultsElements.promptsUsed.textContent = Math.max(0, promptsUsed - 1);
+                resultsElements.penalty.textContent = penalty;
+                resultsElements.finalScore.textContent = finalScore;
+                showScreen('results');
+            }
+
+            function saveScore() {
+                const name = nameInputEl.value.trim() || 'Ανώνυμος';
+                const leaderboard = JSON.parse(localStorage.getItem('ritorExpressLeaderboard')) || [];
+                leaderboard.push({ name, score: finalScore, level: currentLevel });
+                leaderboard.sort((a, b) => b.score - a.score);
+                localStorage.setItem('ritorExpressLeaderboard', JSON.stringify(leaderboard));
+                nameInputEl.value = '';
+                displayLeaderboard();
+            }
+
+            function displayLeaderboard() {
+                const leaderboard = JSON.parse(localStorage.getItem('ritorExpressLeaderboard')) || [];
+                leaderboardBodyEl.innerHTML = '';
+                if (leaderboard.length === 0) {
+                    leaderboardBodyEl.innerHTML = '<tr><td colspan="4">Δεν υπάρχουν σκορ ακόμα. Γίνε ο πρώτος!</td></tr>';
+                } else {
+                    leaderboard.forEach((entry, index) => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<td>${index + 1}</td><td>${entry.name}</td><td>${entry.score}</td><td>${entry.level}</td>`;
+                        leaderboardBodyEl.appendChild(row);
+                    });
+                }
+                showScreen('leaderboard');
+            }
+            
+            function setTheme(theme) {
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.checked = true;
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    themeToggle.checked = false;
+                }
+            }
+
+            // ===== 6. EVENT LISTENERS =====
+            themeToggle.addEventListener('change', () => {
+                const theme = themeToggle.checked ? 'dark' : 'light';
+                localStorage.setItem('theme', theme);
+                setTheme(theme);
+            });
+
+            teacherInfoBtn.addEventListener('click', () => {
+                infographicModal.style.display = 'flex';
+            });
+            closeModalBtn.addEventListener('click', () => {
+                infographicModal.style.display = 'none';
+            });
+            infographicModal.addEventListener('click', (event) => {
+                if (event.target === infographicModal) {
+                    infographicModal.style.display = 'none';
+                }
+            });
+
+
+            document.getElementById('get-started-btn').addEventListener('click', () => showScreen('start'));
+            document.querySelectorAll('#level-selection .btn').forEach(button => {
+                button.addEventListener('click', () => selectLevel(button.dataset.level));
+            });
+            startBtn.addEventListener('click', startTalk);
+            promptBtn.addEventListener('click', requestPrompt);
+            document.getElementById('submit-score-btn').addEventListener('click', saveScore);
+            changeTopicBtn.addEventListener('click', changeTopic);
+            document.getElementById('view-leaderboard-btn').addEventListener('click', displayLeaderboard);
+            document.getElementById('back-to-start-btn').addEventListener('click', () => showScreen('start'));
+            document.getElementById('try-another-btn').addEventListener('click', () => showScreen('start'));
+            document.getElementById('main-menu-btn').addEventListener('click', () => showScreen('start'));
+            
+            // Load saved theme on startup, defaulting to dark
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(savedTheme);
+        });
+    </script>
+
+</body>
+</html>
